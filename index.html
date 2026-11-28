@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Studio Pro - Generador de Códigos QR para Negocios</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%234f46e5'/%3E%3Crect x='14' y='14' width='14' height='14' rx='4' fill='%23ffffff'/%3E%3Crect x='36' y='14' width='14' height='14' rx='4' fill='%23ffffff'/%3E%3Crect x='14' y='36' width='14' height='14' rx='4' fill='%23ffffff'/%3E%3Ccircle cx='43' cy='43' r='6' fill='%23a5b4fc'/%3E%3C/svg%3E">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- QR Code Styling Library -->
+    <script type="text/javascript" src="https://unpkg.com/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f5ff',
+                            100: '#e0eaff',
+                            500: '#4f46e5',
+                            600: '#4338ca',
+                            700: '#3730a3',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-md shadow-indigo-200">
+                    <i data-lucide="qr-code" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="font-display font-bold text-xl tracking-tight text-slate-900">QR Studio<span class="text-indigo-600">Pro</span></span>
+                    <span class="hidden sm:inline-block ml-2 text-xs font-medium bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">Edición Negocios</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="resetToDefault()" class="text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-2 rounded-lg hover:bg-slate-100 transition flex items-center gap-1.5">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Restablecer</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Left Panel: Controls (7 columns on desktop) -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- 1. Enlace / Contenido -->
+                <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <span class="flex items-center justify-center w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm">1</span>
+                        <h2 class="font-display font-bold text-lg text-slate-900">Enlace de destino</h2>
+                    </div>
+                    <div>
+                        <label for="qr-url" class="block text-sm font-medium text-slate-700 mb-1.5">Pega aquí la URL de tu menú, tienda online, WhatsApp o red social</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <i data-lucide="link" class="w-5 h-5"></i>
+                            </div>
+                            <input type="url" id="qr-url" value="https://mirestaurante.com/menu" placeholder="https://tu-negocio.com" 
+                                class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 font-medium focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. Plantillas por Rubro de Negocio -->
+                <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm">2</span>
+                            <h2 class="font-display font-bold text-lg text-slate-900">Diseños por tipo de negocio</h2>
+                        </div>
+                        <span class="text-xs text-slate-500 font-medium">1 clic para aplicar</span>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" id="templates-grid">
+                        <!-- Templates injected via JS -->
+                    </div>
+                </section>
+
+                <!-- 3. Formas Curvas y Suavizadas -->
+                <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                    <div class="flex items-center gap-2.5 mb-5">
+                        <span class="flex items-center justify-center w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm">3</span>
+                        <h2 class="font-display font-bold text-lg text-slate-900">Bordes suavizados y curvas</h2>
+                    </div>
+
+                    <div class="space-y-5">
+                        <!-- Estilo de Puntos (Cuerpo del QR) -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Estilo de los puntos (Trama)</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="dots-style-group">
+                                <button type="button" data-value="extra-rounded" class="style-btn active-btn flex flex-col items-center justify-center p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/60 text-indigo-700 transition">
+                                    <div class="w-8 h-8 mb-1.5 flex items-center justify-center">
+                                        <div class="w-6 h-6 bg-current rounded-full"></div>
+                                    </div>
+                                    <span class="text-xs font-semibold">Ultra Curvo</span>
+                                </button>
+                                <button type="button" data-value="rounded" class="style-btn flex flex-col items-center justify-center p-3 rounded-xl border border-slate-200 hover:border-slate-300 text-slate-600 transition">
+                                    <div class="w-8 h-8 mb-1.5 flex items-center justify-center">
+                                        <div class="w-6 h-6 bg-current rounded-lg"></div>
+                                    </div>
+                                    <span class="text-xs font-semibold">Suavizado</span>
+                                </button>
+                                <button type="button" data-value="dots" class="style-btn flex flex-col items-center justify-center p-3 rounded-xl border border-slate-200 hover:border-slate-300 text-slate-600 transition">
+                                    <div class="w-8 h-8 mb-1.5 flex items-center justify-center gap-1">
+                                        <span class="w-2.5 h-2.5 bg-current rounded-full"></span>
+                                        <span class="w-2.5 h-2.5 bg-current rounded-full"></span>
+                                    </div>
+                                    <span class="text-xs font-semibold">Círculos</span>
+                                </button>
+                                <button type="button" data-value="classy-rounded" class="style-btn flex flex-col items-center justify-center p-3 rounded-xl border border-slate-200 hover:border-slate-300 text-slate-600 transition">
+                                    <div class="w-8 h-8 mb-1.5 flex items-center justify-center">
+                                        <div class="w-6 h-6 bg-current rounded-tl-xl rounded-br-xl"></div>
+                                    </div>
+                                    <span class="text-xs font-semibold">Elegante</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Estilo de Esquinas (Ojos del QR) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-2">Marco de las esquinas</label>
+                                <div class="grid grid-cols-2 gap-2" id="corner-square-group">
+                                    <button type="button" data-value="extra-rounded" class="corner-sq-btn active-btn py-2.5 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/60 text-indigo-700 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                                        <span class="w-4 h-4 border-2 border-current rounded-md"></span> Redondeado
+                                    </button>
+                                    <button type="button" data-value="dot" class="corner-sq-btn py-2.5 px-3 rounded-xl border border-slate-200 hover:border-slate-300 text-slate-600 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                                        <span class="w-4 h-4 border-2 border-current rounded-full"></span> Circular
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-2">Centro de las esquinas</label>
+                                <div class="grid grid-cols-2 gap-2" id="corner-dot-group">
+                                    <button type="button" data-value="dot" class="corner-dot-btn active-btn py-2.5 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/60 text-indigo-700 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                                        <span class="w-3 h-3 bg-current rounded-full"></span> Punto
+                                    </button>
+                                    <button type="button" data-value="extra-rounded" class="corner-dot-btn py-2.5 px-3 rounded-xl border border-slate-200 hover:border-slate-300 text-slate-600 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                                        <span class="w-3 h-3 bg-current rounded-sm"></span> Suave
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. Logo Central y Espacio Limpio -->
+                <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm">4</span>
+                            <h2 class="font-display font-bold text-lg text-slate-900">Logo en el centro</h2>
+                        </div>
+                        <button type="button" id="remove-logo-btn" class="text-xs font-semibold text-rose-600 hover:text-rose-700 hidden">
+                            Quitar logo
+                        </button>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Upload Box -->
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <label class="flex-1 flex items-center justify-center gap-2.5 px-4 py-3 border-2 border-dashed border-slate-300 hover:border-indigo-500 rounded-xl cursor-pointer bg-slate-50 hover:bg-indigo-50/30 transition">
+                                <i data-lucide="upload-cloud" class="w-5 h-5 text-indigo-600"></i>
+                                <span class="text-sm font-semibold text-slate-700">Subir tu propio logo (PNG, JPG, SVG)</span>
+                                <input type="file" id="logo-upload" accept="image/*" class="hidden">
+                            </label>
+                        </div>
+
+                        <!-- Iconos rápidos predefinidos -->
+                        <div>
+                            <span class="block text-xs font-medium text-slate-500 mb-2">O elige un ícono rápido para probar el espacio central:</span>
+                            <div class="flex flex-wrap gap-2" id="preset-logos">
+                                <!-- Injected via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Controles de espacio alrededor del logo -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                            <div>
+                                <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                                    <span>Tamaño del logo</span>
+                                    <span id="logo-size-val">40%</span>
+                                </div>
+                                <input type="range" id="logo-size" min="0.2" max="0.5" step="0.05" value="0.4" class="w-full accent-indigo-600 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                                    <span>Espacio limpio alrededor</span>
+                                    <span id="logo-margin-val">8 px</span>
+                                </div>
+                                <input type="range" id="logo-margin" min="0" max="20" step="2" value="8" class="w-full accent-indigo-600 cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. Colores y Degradados -->
+                <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <span class="flex items-center justify-center w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm">5</span>
+                        <h2 class="font-display font-bold text-lg text-slate-900">Colores personalizados</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Color Principal</label>
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="color-primary" value="#1e293b" class="w-9 h-9 rounded-lg cursor-pointer border-0 bg-transparent">
+                                <span id="color-primary-hex" class="text-xs font-mono uppercase text-slate-700">#1E293B</span>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Color Degradado</label>
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="color-secondary" value="#4f46e5" class="w-9 h-9 rounded-lg cursor-pointer border-0 bg-transparent">
+                                <span id="color-secondary-hex" class="text-xs font-mono uppercase text-slate-700">#4F46E5</span>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Color de Fondo</label>
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="color-bg" value="#ffffff" class="w-9 h-9 rounded-lg cursor-pointer border-0 bg-transparent">
+                                <span id="color-bg-hex" class="text-xs font-mono uppercase text-slate-700">#FFFFFF</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- Right Panel: Live Preview & Download (5 columns on desktop, sticky) -->
+            <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
+                <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-lg shadow-slate-200/60 border border-slate-200 flex flex-col items-center">
+                    
+                    <!-- Marco decorativo de vista previa -->
+                    <div id="preview-card-wrapper" class="w-full max-w-[340px] p-6 rounded-3xl transition-all duration-300 flex flex-col items-center justify-center shadow-inner border border-slate-100" style="background-color: #ffffff;">
+                        <!-- Contenedor donde se renderiza el QR -->
+                        <div id="qr-canvas-container" class="overflow-hidden rounded-2xl flex items-center justify-center"></div>
+                        
+                        <!-- Etiqueta inferior editable opcional -->
+                        <div class="mt-4 text-center w-full">
+                            <input type="text" id="qr-badge-text" value="ESCANEA EL MENÚ" 
+                                class="w-full text-center font-display font-extrabold text-sm tracking-wider uppercase bg-transparent border-b border-transparent hover:border-slate-300 focus:border-indigo-500 outline-none py-1 transition"
+                                style="color: #1e293b;">
+                        </div>
+                    </div>
+
+                    <!-- Indicador de escaneabilidad -->
+                    <div class="mt-5 flex items-center gap-2 text-xs font-medium text-emerald-700 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-200">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+                        <span>Alta legibilidad y corrección de errores activada</span>
+                    </div>
+
+                    <!-- Botones de Descarga -->
+                    <div class="w-full mt-6 space-y-3">
+                        <button onclick="downloadQR('png')" class="w-full py-3.5 px-6 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-display font-bold rounded-xl shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2.5">
+                            <i data-lucide="download" class="w-5 h-5"></i>
+                            <span>Descargar QR en Alta Calidad (PNG)</span>
+                        </button>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="downloadQR('svg')" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm rounded-xl transition flex items-center justify-center gap-2">
+                                <i data-lucide="file-code" class="w-4 h-4"></i>
+                                <span>Vector (SVG)</span>
+                            </button>
+                            <button onclick="downloadQR('jpeg')" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm rounded-xl transition flex items-center justify-center gap-2">
+                                <i data-lucide="image" class="w-4 h-4"></i>
+                                <span>Imagen (JPG)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="mt-4 text-center text-xs text-slate-400">
+                        Consejo: Prueba escanear el código con la cámara de tu celular antes de imprimirlo.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <i data-lucide="sparkles" class="w-5 h-5 text-indigo-400"></i>
+        <span id="toast-msg" class="text-sm font-medium">Plantilla aplicada</span>
+    </div>
+
+    <script>
+        // Inicializar iconos Lucide
+        lucide.createIcons();
+
+        // Utilidad para generar Data URIs de iconos SVG limpios para los logos predefinidos
+        function createSvgLogoUri(svgPath, bgColor, iconColor) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200">
+                <rect x="4" y="4" width="92" height="92" rx="26" fill="${bgColor}"/>
+                <g transform="translate(22, 22) scale(2.33)" fill="none" stroke="${iconColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    ${svgPath}
+                </g>
+            </svg>`;
+            return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        }
+
+        // Iconos vectoriales por categoría
+        const ICONS = {
+            burger: '<path d="M3 11h18a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2Z"/><path d="M12 3C7 3 3 6.5 3 11h18c0-4.5-4-8-9-8Z"/><path d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1"/>',
+            pizza: '<path d="M15 11h.01"/><path d="M11 15h.01"/><path d="M16 16h.01"/><path d="m2 16 20 6-6-20A20 20 0 0 0 2 16"/><path d="M5.71 17.11a17.04 17.04 0 0 1 11.4-11.4"/>',
+            restaurant: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+            clothing: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+            shoes: '<path d="M2 18h20v2H2z"/><path d="M4 18v-3a4 4 0 0 1 4-4h2l3-4 4 2 3 5v4"/>',
+            coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/>',
+            shop: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+            beauty: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>'
+        };
+
+        // Plantillas preconfiguradas por rubro
+        const BUSINESS_TEMPLATES = [
+            {
+                id: 'burger',
+                name: 'Hamburguesería',
+                emoji: '🍔',
+                primary: '#d97706', // Ámbar tostado
+                secondary: '#dc2626', // Rojo salsa
+                bg: '#fffbeb',
+                dotsType: 'extra-rounded',
+                cornerSq: 'extra-rounded',
+                cornerDot: 'dot',
+                badge: 'PIDE TU BURGER AQUÍ',
+                logo: createSvgLogoUri(ICONS.burger, '#dc2626', '#ffffff')
+            },
+            {
+                id: 'pizza',
+                name: 'Pizzería',
+                emoji: '🍕',
+                primary: '#b91c1c', // Rojo tomate
+                secondary: '#15803d', // Verde albahaca
+                bg: '#ffffff',
+                dotsType: 'rounded',
+                cornerSq: 'extra-rounded',
+                cornerDot: 'dot',
+                badge: 'MENÚ DE PIZZAS',
+                logo: createSvgLogoUri(ICONS.pizza, '#b91c1c', '#fef08a')
+            },
+            {
+                id: 'restaurant',
+                name: 'Restaurante',
+                emoji: '🍽️',
+                primary: '#1e293b', // Pizarra elegante
+                secondary: '#b45309', // Dorado cálido
+                bg: '#fafaf9',
+                dotsType: 'classy-rounded',
+                cornerSq: 'extra-rounded',
+                cornerDot: 'dot',
+                badge: 'CARTA DIGITAL',
+                logo: createSvgLogoUri(ICONS.restaurant, '#1e293b', '#fbbf24')
+            },
+            {
+                id: 'clothing',
+                name: 'Tienda de Ropa',
+                emoji: '👕',
+                primary: '#111827', // Negro moda
+                secondary: '#6d28d9', // Violeta boutique
+                bg: '#ffffff',
+                dotsType: 'dots',
+                cornerSq: 'dot',
+                cornerDot: 'dot',
+                badge: 'NUEVA COLECCIÓN',
+                logo: createSvgLogoUri(ICONS.clothing, '#111827', '#ffffff')
+            },
+            {
+                id: 'shoes',
+                name: 'Zapatería',
+                emoji: '👟',
+                primary: '#0284c7', // Azul urbano
+                secondary: '#0f172a', // Oscuro
+                bg: '#f0f9ff',
+                dotsType: 'extra-rounded',
+                cornerSq: 'extra-rounded',
+                cornerDot: 'extra-rounded',
+                badge: 'CATÁLOGO DE CALZADO',
+                logo: createSvgLogoUri(ICONS.shoes, '#0284c7', '#ffffff')
+            },
+            {
+                id: 'coffee',
+                name: 'Cafetería',
+                emoji: '☕',
+                primary: '#78350f', // Café espresso
+                secondary: '#b45309', // Caramelo
+                bg: '#fdf8f6',
+                dotsType: 'rounded',
+                cornerSq: 'extra-rounded',
+                cornerDot: 'dot',
+                badge: 'CAFÉ Y POSTRES',
+                logo: createSvgLogoUri(ICONS.coffee, '#78350f', '#fde68a')
+            },
+            {
+                id: 'store',
+                name: 'Comercio / Tienda',
+                emoji: '🛍️',
+                primary: '#059669', // Verde esmeralda
+                secondary: '#0d9488', // Turquesa
+                bg: '#ffffff',
+                dotsType: 'extra-rounded',
+                cornerSq: 'extra-rounded',
+                cornerDot: 'dot',
+                badge: 'TIENDA ONLINE',
+                logo: createSvgLogoUri(ICONS.shop, '#059669', '#ffffff')
+            },
+            {
+                id: 'beauty',
+                name: 'Estética / Spa',
+                emoji: '✨',
+                primary: '#db2777', // Rosa vibrante
+                secondary: '#9333ea', // Púrpura
+                bg: '#fdf2f8',
+                dotsType: 'dots',
+                cornerSq: 'dot',
+                cornerDot: 'dot',
+                badge: 'RESERVA TU CITA',
+                logo: createSvgLogoUri(ICONS.beauty, '#db2777', '#ffffff')
+            }
+        ];
+
+        // Estado actual de configuración del QR
+        let qrConfig = {
+            width: 260,
+            height: 260,
+            type: "canvas",
+            data: "https://mirestaurante.com/menu",
+            image: BUSINESS_TEMPLATES[2].logo, // Restaurante por defecto
+            margin: 6,
+            qrOptions: {
+                typeNumber: 0,
+                mode: "Byte",
+                errorCorrectionLevel: "H" // Nivel H (30%) ideal para dejar espacio limpio al logo
+            },
+            imageOptions: {
+                hideBackgroundDots: true, // Deja el espacio limpio alrededor del logo
+                imageSize: 0.4,
+                margin: 8,
+                crossOrigin: "anonymous"
+            },
+            dotsOptions: {
+                type: "extra-rounded",
+                gradient: {
+                    type: "linear",
+                    rotation: 0.785, // 45 grados
+                    colorStops: [
+                        { offset: 0, color: "#1e293b" },
+                        { offset: 1, color: "#b45309" }
+                    ]
+                }
+            },
+            backgroundOptions: {
+                color: "#ffffff"
+            },
+            cornersSquareOptions: {
+                type: "extra-rounded",
+                color: "#1e293b"
+            },
+            cornersDotOptions: {
+                type: "dot",
+                color: "#b45309"
+            }
+        };
+
+        // Instancia de QRCodeStyling
+        let qrCode = new QRCodeStyling(qrConfig);
+
+        // Renderizar inicial
+        const container = document.getElementById("qr-canvas-container");
+        qrCode.append(container);
+
+        // Renderizar cuadrícula de plantillas
+        function renderTemplates() {
+            const grid = document.getElementById('templates-grid');
+            grid.innerHTML = BUSINESS_TEMPLATES.map(tpl => `
+                <button type="button" onclick="applyTemplate('${tpl.id}')" 
+                    class="tpl-card group flex flex-col items-center p-3 rounded-xl border border-slate-200 hover:border-indigo-500 hover:shadow-md bg-slate-50/50 hover:bg-white transition text-center">
+                    <span class="text-2xl mb-1.5 group-hover:scale-110 transition-transform">${tpl.emoji}</span>
+                    <span class="text-xs font-semibold text-slate-700 group-hover:text-indigo-700">${tpl.name}</span>
+                    <div class="flex gap-1 mt-1.5">
+                        <span class="w-3 h-3 rounded-full" style="background:${tpl.primary}"></span>
+                        <span class="w-3 h-3 rounded-full" style="background:${tpl.secondary}"></span>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        // Renderizar iconos rápidos en sección de Logo
+        function renderPresetLogos() {
+            const presetContainer = document.getElementById('preset-logos');
+            presetContainer.innerHTML = BUSINESS_TEMPLATES.map(tpl => `
+                <button type="button" onclick="selectPresetLogo('${tpl.id}')" title="${tpl.name}"
+                    class="w-10 h-10 rounded-xl border border-slate-200 hover:border-indigo-500 flex items-center justify-center text-lg bg-slate-50 hover:bg-indigo-50 transition">
+                    ${tpl.emoji}
+                </button>
+            `).join('');
+        }
+
+        // Actualizar el QR en tiempo real
+        function updateQR() {
+            qrCode.update(qrConfig);
+            
+            // Actualizar estética del contenedor de vista previa
+            const wrapper = document.getElementById('preview-card-wrapper');
+            const badge = document.getElementById('qr-badge-text');
+            wrapper.style.backgroundColor = qrConfig.backgroundOptions.color;
+            badge.style.color = qrConfig.dotsOptions.gradient.colorStops[0].color;
+
+            // Mostrar/ocultar botón de quitar logo
+            const removeBtn = document.getElementById('remove-logo-btn');
+            if (qrConfig.image) {
+                removeBtn.classList.remove('hidden');
+            } else {
+                removeBtn.classList.add('hidden');
+            }
+        }
+
+        // Aplicar una plantilla de negocio completa
+        function applyTemplate(id) {
+            const tpl = BUSINESS_TEMPLATES.find(t => t.id === id);
+            if (!tpl) return;
+
+            qrConfig.dotsOptions.type = tpl.dotsType;
+            qrConfig.dotsOptions.gradient.colorStops = [
+                { offset: 0, color: tpl.primary },
+                { offset: 1, color: tpl.secondary }
+            ];
+            qrConfig.cornersSquareOptions.type = tpl.cornerSq;
+            qrConfig.cornersSquareOptions.color = tpl.primary;
+            qrConfig.cornersDotOptions.type = tpl.cornerDot;
+            qrConfig.cornersDotOptions.color = tpl.secondary;
+            qrConfig.backgroundOptions.color = tpl.bg;
+            qrConfig.image = tpl.logo;
+
+            // Sincronizar inputs de UI
+            document.getElementById('color-primary').value = tpl.primary;
+            document.getElementById('color-primary-hex').textContent = tpl.primary.toUpperCase();
+            document.getElementById('color-secondary').value = tpl.secondary;
+            document.getElementById('color-secondary-hex').textContent = tpl.secondary.toUpperCase();
+            document.getElementById('color-bg').value = tpl.bg;
+            document.getElementById('color-bg-hex').textContent = tpl.bg.toUpperCase();
+            document.getElementById('qr-badge-text').value = tpl.badge;
+
+            syncActiveButtons('dots-style-group', tpl.dotsType);
+            syncActiveButtons('corner-square-group', tpl.cornerSq);
+            syncActiveButtons('corner-dot-group', tpl.cornerDot);
+
+            updateQR();
+            showToast(`Diseño de ${tpl.name} aplicado`);
+        }
+
+        function selectPresetLogo(id) {
+            const tpl = BUSINESS_TEMPLATES.find(t => t.id === id);
+            if (tpl) {
+                qrConfig.image = tpl.logo;
+                updateQR();
+            }
+        }
+
+        // Sincronizar estado visual de botones de selección
+        function syncActiveButtons(groupId, activeValue) {
+            const buttons = document.getElementById(groupId).querySelectorAll('button');
+            buttons.forEach(btn => {
+                if (btn.dataset.value === activeValue) {
+                    btn.classList.add('border-2', 'border-indigo-600', 'bg-indigo-50/60', 'text-indigo-700');
+                    btn.classList.remove('border', 'border-slate-200', 'text-slate-600');
+                } else {
+                    btn.classList.remove('border-2', 'border-indigo-600', 'bg-indigo-50/60', 'text-indigo-700');
+                    btn.classList.add('border', 'border-slate-200', 'text-slate-600');
+                }
+            });
+        }
+
+        // Event Listeners de Inputs
+        document.getElementById('qr-url').addEventListener('input', (e) => {
+            qrConfig.data = e.target.value.trim() || "https://ejemplo.com";
+            updateQR();
+        });
+
+        // Estilo de Puntos
+        document.getElementById('dots-style-group').addEventListener('click', (e) => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            const val = btn.dataset.value;
+            qrConfig.dotsOptions.type = val;
+            syncActiveButtons('dots-style-group', val);
+            updateQR();
+        });
+
+        // Marco de Esquinas
+        document.getElementById('corner-square-group').addEventListener('click', (e) => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            const val = btn.dataset.value;
+            qrConfig.cornersSquareOptions.type = val;
+            syncActiveButtons('corner-square-group', val);
+            updateQR();
+        });
+
+        // Centro de Esquinas
+        document.getElementById('corner-dot-group').addEventListener('click', (e) => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            const val = btn.dataset.value;
+            qrConfig.cornersDotOptions.type = val;
+            syncActiveButtons('corner-dot-group', val);
+            updateQR();
+        });
+
+        // Subida de Logo personalizado
+        document.getElementById('logo-upload').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                qrConfig.image = event.target.result;
+                updateQR();
+                showToast("Logo cargado en el centro");
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Quitar Logo
+        document.getElementById('remove-logo-btn').addEventListener('click', () => {
+            qrConfig.image = "";
+            document.getElementById('logo-upload').value = "";
+            updateQR();
+            showToast("Logo eliminado");
+        });
+
+        // Sliders de Logo
+        document.getElementById('logo-size').addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            qrConfig.imageOptions.imageSize = val;
+            document.getElementById('logo-size-val').textContent = Math.round(val * 100) + "%";
+            updateQR();
+        });
+
+        document.getElementById('logo-margin').addEventListener('input', (e) => {
+            const val = parseInt(e.target.value);
+            qrConfig.imageOptions.margin = val;
+            document.getElementById('logo-margin-val').textContent = val + " px";
+            updateQR();
+        });
+
+        // Selectores de Color
+        document.getElementById('color-primary').addEventListener('input', (e) => {
+            const color = e.target.value;
+            qrConfig.dotsOptions.gradient.colorStops[0].color = color;
+            qrConfig.cornersSquareOptions.color = color;
+            document.getElementById('color-primary-hex').textContent = color.toUpperCase();
+            updateQR();
+        });
+
+        document.getElementById('color-secondary').addEventListener('input', (e) => {
+            const color = e.target.value;
+            qrConfig.dotsOptions.gradient.colorStops[1].color = color;
+            qrConfig.cornersDotOptions.color = color;
+            document.getElementById('color-secondary-hex').textContent = color.toUpperCase();
+            updateQR();
+        });
+
+        document.getElementById('color-bg').addEventListener('input', (e) => {
+            const color = e.target.value;
+            qrConfig.backgroundOptions.color = color;
+            document.getElementById('color-bg-hex').textContent = color.toUpperCase();
+            updateQR();
+        });
+
+        // Descargar QR en alta resolución
+        function downloadQR(extension) {
+            // Renderizar temporalmente a mayor tamaño para descarga nítida (1000x1000)
+            const exportQr = new QRCodeStyling({
+                ...qrConfig,
+                width: 1000,
+                height: 1000,
+                margin: 24
+            });
+            exportQr.download({
+                name: "codigo-qr-negocio",
+                extension: extension
+            });
+            showToast(`Descargando archivo ${extension.toUpperCase()}...`);
+        }
+
+        function resetToDefault() {
+            document.getElementById('qr-url').value = "https://mirestaurante.com/menu";
+            qrConfig.data = "https://mirestaurante.com/menu";
+            applyTemplate('restaurant');
+        }
+
+        // Notificación Toast
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2800);
+        }
+
+        // Inicialización de componentes visuales
+        renderTemplates();
+        renderPresetLogos();
+        updateQR();
+    </script>
+</body>
+</html>
